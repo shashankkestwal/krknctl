@@ -8,8 +8,7 @@
     "env": {
       "BLOCK_TRAFFIC_TYPE": "[Ingress, Egress]",
       "DURATION": "30",
-      "NAMESPACE": "dittybopper",
-      "POD_SELECTOR": "{app: dittybopper}",
+      "NAMESPACE": "rhdh-performance-helm",
       "WAIT_DURATION": "1",
       "KRKN_DEBUG": "True"
     },
@@ -22,7 +21,6 @@
       "BLOCK_TRAFFIC_TYPE": "[Ingress, Egress]",
       "DURATION": "30",
       "NAMESPACE": "default",
-      "POD_SELECTOR": "{app: nginx}",
       "WAIT_DURATION": "1",
       "KRKN_DEBUG": "True"
     },
@@ -44,8 +42,7 @@
       "DISRUPTION_COUNT": "1",
       "EXPECTED_RECOVERY_TIME": "30",
       "KILL_TIMEOUT": "180",
-      "NAMESPACE": "dittybopper",
-      "POD_LABEL": "app=dittybopper",
+      "NAMESPACE": "rhdh-performance-helm",
       "WAIT_DURATION": "1"
     },
     "depends_on": "application-outages-1-2"

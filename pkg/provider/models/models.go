@@ -22,6 +22,7 @@ type RegistryV2 struct {
 	ScenarioRepository string  `form:"scenario_repository"`
 	SkipTLS            bool    `form:"skip_tls"`
 	Insecure           bool    `form:"insecure"`
+	SkipVersionCheck   bool    `form:"skip_version_check"`
 }
 
 func NewRegistryV2FromEnv(config config.Config) (*RegistryV2, error) {

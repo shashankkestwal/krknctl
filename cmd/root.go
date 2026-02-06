@@ -21,6 +21,7 @@ func Execute(providerFactory *factory.ProviderFactory, scenarioOrchestrator *sce
 	rootCmd.PersistentFlags().Bool("private-registry-skip-tls", false, "skips tls verification on private registry")
 	rootCmd.PersistentFlags().String("private-registry-token", "", "private registry identity token for token based authentication")
 	rootCmd.PersistentFlags().String("private-registry-scenarios", "", "private registry krkn scenarios image repository")
+	rootCmd.PersistentFlags().Bool("skip-version-check", false, "skip GitHub API version check")
 	var completionCmd = &cobra.Command{
 		Use:       "completion [bash|zsh]",
 		Short:     "Genera script di completamento per bash o zsh",
@@ -113,29 +114,39 @@ func Execute(providerFactory *factory.ProviderFactory, scenarioOrchestrator *sce
 	queryCmd.Flags().String("graph", "", "to query the exit status of a previously run graph file")
 	rootCmd.AddCommand(queryCmd)
 
-	// update and deprecation check
-	isDeprecated, err := IsDeprecated(config)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
+	skipVersionCheck := os.Getenv("KRKNCTL_SKIP_VERSION_CHECK") == "true"
+	for _, arg := range os.Args {
+		if arg == "--skip-version-check" || strings.HasPrefix(arg, "--skip-version-check=true") {
+			skipVersionCheck = true
+			break
+		}
 	}
-	if isDeprecated != nil && *isDeprecated {
-		_, err = color.New(color.FgHiRed).Println(fmt.Sprintf("⛔️ krknctl %s is deprecated, please update to latest: %s", config.Version, config.GithubLatestRelease))
+
+	// update and deprecation check (skip if flag is set)
+	if !skipVersionCheck {
+		isDeprecated, err := IsDeprecated(config)
 		if err != nil {
 			fmt.Println(err)
+			os.Exit(1)
 		}
-		os.Exit(1)
-	}
+		if isDeprecated != nil && *isDeprecated {
+			_, err = color.New(color.FgHiRed).Println(fmt.Sprintf("⛔️ krknctl %s is deprecated, please update to latest: %s", config.Version, config.GithubLatestRelease))
+			if err != nil {
+				fmt.Println(err)
+			}
+			os.Exit(1)
+		}
 
-	latestVersion, err := GetLatest(config)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
+		latestVersion, err := GetLatest(config)
+		if err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
 
-	if latestVersion != nil && *latestVersion != config.Version {
-		// prints to stderr to not pollute output redirection on scaffold
-		println(color.YellowString("📣📦 a newer version of krknctl, %s, is currently available, check it out! %s", *latestVersion, config.GithubLatestRelease))
+		if latestVersion != nil && *latestVersion != config.Version {
+			// prints to stderr to not pollute output redirection on scaffold
+			println(color.YellowString("📣📦 a newer version of krknctl, %s, is currently available, check it out! %s", *latestVersion, config.GithubLatestRelease))
+		}
 	}
 
 	if err := rootCmd.Execute(); err != nil {
